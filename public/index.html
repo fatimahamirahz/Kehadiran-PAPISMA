@@ -58,7 +58,7 @@ function renderCert(r){const v=$("v2");
  act.innerHTML='<p class="m">Anda telah bersurai. Terima kasih atas kehadiran anda.</p><button id="dl">Muat turun e-sijil (PDF)</button>';$("dl").onclick=()=>cert($("dl"),r)}
 function fit(x,t,max,s,f){do{x.font=`${s}px ${f}`;s-=2}while(x.measureText(t).width>max&&s>14)}
 async function cert(btn,r){const err=$("cerr");err.textContent="";btn.disabled=true;
- try{const img=new Image();img.src="sijil-template.jpg";await img.decode();
+ try{const img=new Image();img.src="1001280038.png";await img.decode();
   const cv=$("cv");cv.width=img.width;cv.height=img.height;const x=cv.getContext("2d");x.drawImage(img,0,0);x.textAlign="center";x.textBaseline="middle";
   x.fillStyle="#0b3d1c";fit(x,r.nama,860,44,"bold Georgia,serif");x.fillText(r.nama,607,529);
   x.fillStyle="#222";const k="No. KP: "+r.ic;fit(x,k,470,28,"Arial,sans-serif");x.fillText(k,609,604);
