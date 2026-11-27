@@ -1,6 +1,6 @@
 import { getStore } from "@netlify/blobs";
 // 9.00 pagi & 12.00 tengah hari, 28 Nov 2026 (waktu Malaysia, UTC+8)
-const CLOSE = Date.UTC(2026, 10, 28, 1, 0), CERT = Date.UTC(2026, 10, 1, 0, 0);
+const CLOSE = Date.UTC(2026, 10, 28, 1, 0), CERT = Date.UTC(2026, 10, 28, 4, 0);
 const DAERAH = ["Batu Pahat","Johor Bahru","Kluang","Kota Tinggi","Kulai","Mersing","Muar","Pontian","Segamat","Tangkak","Lain-lain"];
 const j = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json" } });
 const dig = s => String(s || "").replace(/\D/g, "");
