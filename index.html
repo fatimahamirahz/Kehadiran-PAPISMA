@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8"><title>Kehadiran MAT PAPISMA Johor 2026</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--bg:#f4f8f4;--card:#fff;--tx:#12301c;--mut:#5b6e61;--g:#0b5d2a;--gold:#d4a017;--bd:#cfdccf;--err:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1a12;--card:#16261c;--tx:#e8f2ea;--mut:#9db3a3;--g:#2fa85a;--bd:#2d4535;--err:#ff8a80}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,sans-serif}
+.w{max-width:520px;margin:0 auto;padding:16px}
+.hd{background:linear-gradient(135deg,#0b5d2a,#0f7a37);color:#fff;border-radius:16px;padding:20px;border-bottom:4px solid var(--gold)}
+.hd h1{font-size:20px;margin:0 0 4px}.hd p{margin:0;font-size:14px;opacity:.9}.b{display:inline-block;font-size:13px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.18);margin:10px 6px 0 0}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.tabs button{margin:0;background:transparent;color:var(--g);border:1px solid var(--g)}.tabs button.on{background:var(--g);color:#fff}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-top:14px}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+input,select{width:100%;padding:11px;border:1px solid var(--bd);border-radius:10px;font:inherit;background:var(--bg);color:var(--tx)}
+.o{display:grid;grid-template-columns:1fr 1fr;gap:8px}.o label{margin:0;font-weight:500;border:1px solid var(--bd);border-radius:10px;padding:10px;display:flex;gap:8px;align-items:center}.o input{width:auto}
+button{width:100%;margin-top:16px;padding:13px;border:0;border-radius:10px;background:var(--g);color:#fff;font:600 16px system-ui;cursor:pointer}button:disabled{opacity:.5}
+.e{color:var(--err);font-size:14px;margin-top:10px}.m{color:var(--mut);font-size:14px}
+dl{margin:8px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}dt{color:var(--mut)}dd{margin:0;font-weight:600;word-break:break-word}
+</style></head><body><div class="w">
+<div class="hd"><h1>Mesyuarat Agung Tahunan PAPISMA Cawangan Johor</h1><p>Kali ke-7 Tahun 2026 · 28 November 2026 (Sabtu)</p><span class="b" id="b1"></span><span class="b" id="b2"></span></div>
+<div class="tabs"><button id="t1" class="on">Daftar Kehadiran</button><button id="t2">Sijil Kehadiran</button></div>
+<div id="v1" class="c"></div><div id="v2" class="c" hidden></div>
+</div><canvas id="cv" hidden></canvas>
+<script>
+const $=id=>document.getElementById(id);
+const DAERAH=["Batu Pahat","Johor Bahru","Kluang","Kota Tinggi","Kulai","Mersing","Muar","Pontian","Segamat","Tangkak","Lain-lain"];
+let S={now:Date.now(),close:0,cert:0},off=0;
+const now=()=>Date.now()+off, open=()=>now()<S.close, certOn=()=>now()>=S.cert;
+async function api(p,body){const r=await fetch("/api/"+p,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:{});let j={};try{j=await r.json()}catch{}if(!r.ok)throw new Error(j.error||"Ralat. Sila cuba lagi.");return j}
+function tab(n){$("v1").hidden=n!==1;$("v2").hidden=n!==2;$("t1").className=n===1?"on":"";$("t2").className=n===2?"on":""}
+$("t1").onclick=()=>tab(1);$("t2").onclick=()=>tab(2);
+function badges(){$("b1").textContent=open()?"Pendaftaran dibuka sehingga 9.00 pagi":"Pendaftaran ditutup";$("b2").textContent=certOn()?"E-sijil sedia":"E-sijil dibuka 12.00 tengah hari"}
+function renderReg(){const v=$("v1");v.textContent="";
+ if(!open()){v.innerHTML='<b>Pendaftaran telah ditutup.</b><p class="m">Pendaftaran ditutup pada 9.00 pagi, 28 November 2026.</p>';return}
+ v.innerHTML=`<b>Daftar Kehadiran</b>
+ <label>Nama penuh</label><input id="nama" autocomplete="name">
+ <label>No. kad pengenalan</label><input id="ic" inputmode="numeric" maxlength="14" placeholder="cth: 800101011234">
+ <label>No. telefon</label><input id="tel" inputmode="tel" autocomplete="tel">
+ <label>E-mel</label><input id="email" type="email" autocomplete="email">
+ <label>Daerah</label><select id="daerah"><option value="">Pilih daerah</option>${DAERAH.map(d=>`<option>${d}</option>`).join("")}</select>
+ <label>Mod kehadiran</label><div class="o"><label><input type="radio" name="mod" value="Fizikal">Fizikal</label><label><input type="radio" name="mod" value="Atas Talian">Atas talian</label></div>
+ <div class="e" id="err"></div><button id="go">Daftar</button>`;
+ $("go").onclick=async()=>{const m=document.querySelector("input[name=mod]:checked");$("err").textContent="";
+  if(!m)return $("err").textContent="Sila pilih mod kehadiran.";
+  $("go").disabled=true;
+  try{const r=await api("daftar",{nama:$("nama").value,ic:$("ic").value,tel:$("tel").value,email:$("email").value,daerah:$("daerah").value,mod:m.value});showDone(r)}
+  catch(e){$("err").textContent=e.message;$("go").disabled=false}}}
+function showDone(r){const v=$("v1");v.innerHTML='<b>Pendaftaran berjaya ✔</b><p>Terima kasih, <span id="n"></span>.</p><p class="m">Pada 12.00 tengah hari, buka tab <b>Sijil Kehadiran</b>, masukkan no. KP dan no. telefon anda, klik <b>Bersurai</b> dan muat turun e-sijil.</p>';$("n").textContent=r.nama}
+function renderCert(r){const v=$("v2");
+ if(!r){v.innerHTML=`<b>Semak &amp; muat turun e-sijil</b><label>No. kad pengenalan</label><input id="sic" inputmode="numeric" maxlength="14"><label>No. telefon (seperti didaftar)</label><input id="stel" inputmode="tel"><div class="e" id="serr"></div><button id="sgo">Semak</button>`;
+  $("sgo").onclick=async()=>{$("serr").textContent="";try{window._tel=$("stel").value;renderCert(await api("semak",{ic:$("sic").value,tel:window._tel}))}catch(e){$("serr").textContent=e.message}};return}
+ v.innerHTML='<b>Rekod kehadiran</b><dl></dl><div id="act"></div><div class="e" id="cerr"></div>';
+ const dl=v.querySelector("dl");[["Nama",r.nama],["No. KP",r.ic],["Daerah",r.daerah],["Kehadiran",r.mod==="Fizikal"?"Secara fizikal":"Atas talian"]].forEach(([k,x])=>{const a=document.createElement("dt"),b=document.createElement("dd");a.textContent=k;b.textContent=x;dl.append(a,b)});
+ const act=$("act");
+ if(!certOn()){act.innerHTML='<p class="m">Butang Bersurai dan e-sijil akan diaktifkan pada 12.00 tengah hari. Sila muat semula halaman ini nanti.</p>';return}
+ if(!r.bersurai){act.innerHTML='<button id="bs">Bersurai</button>';$("bs").onclick=async()=>{try{renderCert(await api("bersurai",{ic:r.ic,tel:window._tel}))}catch(e){$("cerr").textContent=e.message}};return}
+ act.innerHTML='<p class="m">Anda telah bersurai. Terima kasih atas kehadiran anda.</p><button id="dl">Muat turun e-sijil (PDF)</button>';$("dl").onclick=()=>cert($("dl"),r)}
+function fit(x,t,max,s,f){do{x.font=`${s}px ${f}`;s-=2}while(x.measureText(t).width>max&&s>14)}
+async function cert(btn,r){const err=$("cerr");err.textContent="";btn.disabled=true;
+ try{const img=new Image();img.src="sijil-template.jpg";await img.decode();
+  const cv=$("cv");cv.width=img.width;cv.height=img.height;const x=cv.getContext("2d");x.drawImage(img,0,0);x.textAlign="center";x.textBaseline="middle";
+  x.fillStyle="#0b3d1c";fit(x,r.nama,860,44,"bold Georgia,serif");x.fillText(r.nama,607,529);
+  x.fillStyle="#222";const k="No. KP: "+r.ic;fit(x,k,470,28,"Arial,sans-serif");x.fillText(k,609,604);
+  x.fillStyle="#111";const p=r.mod==="Fizikal"?"Hotel Sri Malaysia, JB":"Atas Talian";fit(x,p,225,22,"bold Arial,sans-serif");x.fillText(p,1019,953);
+  const pdf=new window.jspdf.jsPDF({orientation:"p",unit:"px",format:[img.width,img.height],hotfixes:["px_scaling"]});
+  pdf.addImage(cv.toDataURL("image/jpeg",.95),"JPEG",0,0,img.width,img.height);pdf.save("Sijil-Kehadiran-"+r.ic+".pdf")}
+ catch(e){err.textContent="Muat turun gagal. Sila cuba lagi."}btn.disabled=false}
+(async()=>{try{S=await api("status");off=S.now-Date.now()}catch{}badges();renderReg();renderCert(null);setInterval(()=>{const a=open(),c=certOn();badges();if(window._a!==a+""+c){window._a=a+""+c;if(!$("go")||!a)renderReg()}},15000);window._a=open()+""+certOn()})();
+</script></body></html>
